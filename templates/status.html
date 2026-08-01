@@ -1,0 +1,237 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1 class="page-title">
+        📊 Medicine Status Dashboard
+    </h1>
+
+    <!-- Summary Cards -->
+
+    {% set total = reminders|length %}
+    {% set taken = reminders|selectattr("taken")|list|length %}
+    {% set pending = total - taken %}
+
+    {% if total > 0 %}
+        {% set percent = ((taken * 100) // total) %}
+    {% else %}
+        {% set percent = 0 %}
+    {% endif %}
+
+    <div class="summary-grid">
+
+        <div class="summary-card blue">
+
+            <h2>{{ total }}</h2>
+
+            <p>Total Medicines</p>
+
+        </div>
+
+        <div class="summary-card green">
+
+            <h2>{{ taken }}</h2>
+
+            <p>Taken</p>
+
+        </div>
+
+        <div class="summary-card orange">
+
+            <h2>{{ pending }}</h2>
+
+            <p>Pending</p>
+
+        </div>
+
+    </div>
+
+    <!-- Progress -->
+
+    <div class="progress-card">
+
+        <h3>Today's Progress</h3>
+
+        <div class="progress">
+
+            <div class="progress-fill"
+                 style="width:{{ percent }}%;">
+
+                {{ percent }}%
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br>
+
+    <!-- Medicine Table -->
+
+    <table class="status-table">
+
+        <thead>
+
+        <tr>
+
+            <th>Photo</th>
+
+            <th>Medicine</th>
+
+            <th>Time</th>
+
+            <th>Doctor</th>
+
+            <th>Status</th>
+
+            <th>Action</th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for reminder in reminders %}
+
+        <tr>
+
+            <td>
+
+                {% if reminder.photo %}
+
+                <img
+                src="{{ url_for('static',
+                filename='uploads/' + reminder.photo) }}"
+                class="table-image">
+
+                {% else %}
+
+                <img
+                src="https://cdn-icons-png.flaticon.com/512/4320/4320337.png"
+                class="table-image">
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {{ reminder.medicine }}
+
+            </td>
+
+            <td>
+
+                {{ reminder.time }}
+
+            </td>
+
+            <td>
+
+                {{ reminder.doctor }}
+
+            </td>
+
+            <td>
+
+                {% if reminder.taken %}
+
+                <span class="taken-status">
+
+                    ✅ Taken
+
+                </span>
+
+                {% else %}
+
+                <span class="pending-status">
+
+                    ⏳ Pending
+
+                </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {% if reminder.taken %}
+
+                <button class="taken-btn" disabled>
+
+                    Completed
+
+                </button>
+
+                {% else %}
+
+                <a href="/taken/{{ loop.index0 }}">
+
+                    <button class="pending-btn">
+
+                        ✔ Mark Taken
+
+                    </button>
+
+                </a>
+
+                {% endif %}
+
+                <a href="/delete/{{ loop.index0 }}">
+
+                    <button class="delete-btn">
+
+                        Delete
+
+                    </button>
+
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <!-- Empty State -->
+
+    {% if reminders|length == 0 %}
+
+    <div class="empty-card">
+
+        <i class="fa-solid fa-pills empty-icon"></i>
+
+        <h2>No Medicines Added</h2>
+
+        <p>
+
+            Start by adding a medicine reminder.
+
+        </p>
+
+        <a href="/reminder">
+
+            <button class="save-btn">
+
+                Add Medicine
+
+            </button>
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

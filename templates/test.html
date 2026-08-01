@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Test</title>
+</head>
+<body>
+
+<h2>Medicine Voice Test</h2>
+
+<button onclick="testVoice()">Test Voice</button>
+
+<script>
+function testVoice() {
+
+    const speech = new SpeechSynthesisUtterance(
+        "Hello. This is a medicine reminder test."
+    );
+
+    speech.lang = "en-US";
+    speech.rate = 1;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>

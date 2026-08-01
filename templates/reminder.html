@@ -1,0 +1,239 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1 class="page-title">
+        💊 Medicine Voice Reminder
+    </h1>
+
+    <!-- Add Medicine Form -->
+
+    <div class="form-card">
+
+        <h2>Add New Medicine</h2>
+
+        <form action="/add" method="POST" enctype="multipart/form-data">
+
+            <div class="form-group">
+
+                <label>Medicine Name</label>
+
+                <input
+                    type="text"
+                    name="medicine"
+                    placeholder="Enter Medicine Name"
+                    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Medicine Photo</label>
+
+                <input
+                    type="file"
+                    name="photo"
+                    accept="image/*">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Reminder Time</label>
+
+                <input
+                    type="time"
+                    name="time"
+                    required>
+
+            </div>
+
+            <hr>
+
+            <h2>Doctor Consultation</h2>
+
+            <div class="form-group">
+
+                <label>Doctor Name</label>
+
+                <input
+                    type="text"
+                    name="doctor"
+                    placeholder="Doctor Name">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Consultation Date</label>
+
+                <input
+                    type="date"
+                    name="consult_date">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Consultation Time</label>
+
+                <input
+                    type="time"
+                    name="consult_time">
+
+            </div>
+
+            <button class="save-btn">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Reminder
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <br><br>
+
+    <h2 class="page-title">
+
+        📋 Medicine List
+
+    </h2>
+
+    <div class="card-container">
+
+        {% for reminder in reminders %}
+
+        <div class="medicine-card">
+
+            {% if reminder.photo %}
+
+            <img
+            src="{{ url_for('static', filename='uploads/' + reminder.photo) }}"
+            class="medicine-image">
+
+            {% else %}
+
+            <img
+            src="https://cdn-icons-png.flaticon.com/512/4320/4320337.png"
+            class="medicine-image">
+
+            {% endif %}
+
+            <h2>
+
+                {{ reminder.medicine }}
+
+            </h2>
+
+            <p>
+
+                <i class="fa-solid fa-clock"></i>
+
+                Reminder Time
+
+                <strong>
+
+                    {{ reminder.time }}
+
+                </strong>
+
+            </p>
+
+            <p>
+
+                <i class="fa-solid fa-user-doctor"></i>
+
+                {{ reminder.doctor }}
+
+            </p>
+
+            <p>
+
+                <i class="fa-solid fa-calendar-days"></i>
+
+                {{ reminder.consult_date }}
+
+            </p>
+
+            <p>
+
+                <i class="fa-solid fa-hourglass-half"></i>
+
+                {{ reminder.consult_time }}
+
+            </p>
+
+            <div class="speaker">
+
+                <i class="fa-solid fa-volume-high"></i>
+
+            </div>
+
+            <div class="voice-box">
+
+                It's
+
+                <b>{{ reminder.time }}</b>
+
+                Time to take your
+
+                <b>{{ reminder.medicine }}</b>
+
+            </div>
+
+            {% if reminder.taken %}
+
+            <button class="taken-btn">
+
+                ✔ Medicine Taken
+
+            </button>
+
+            {% else %}
+
+            <a href="/taken/{{ loop.index0 }}">
+
+                <button class="pending-btn">
+
+                    ✔ Mark as Taken
+
+                </button>
+
+            </a>
+
+            {% endif %}
+
+            <a href="/delete/{{ loop.index0 }}">
+
+                <button class="delete-btn">
+
+                    🗑 Delete
+
+                </button>
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script id="reminder-data" type="application/json">
+{{ reminders|tojson }}
+</script>
+
+<script id="reminder-data" type="application/json">
+{{ reminders|tojson }}
+</script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% endblock %}

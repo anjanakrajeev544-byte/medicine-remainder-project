@@ -1,0 +1,231 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1 class="page-title">
+        👨‍⚕️ Doctor Consultation
+    </h1>
+
+    {% if reminders|length == 0 %}
+
+    <div class="empty-card">
+
+        <i class="fa-solid fa-user-doctor empty-icon"></i>
+
+        <h2>No Consultation Scheduled</h2>
+
+        <p>
+            Add a medicine reminder to schedule a doctor consultation.
+        </p>
+
+        <a href="/reminder">
+            <button class="save-btn">
+                Add Consultation
+            </button>
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="card-container">
+
+        {% for reminder in reminders %}
+
+        <div class="doctor-card">
+
+            <div class="doctor-header">
+
+                <div class="doctor-avatar">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+
+                <div>
+
+                    <h2>
+                        {{ reminder.doctor if reminder.doctor else "Doctor Not Specified" }}
+                    </h2>
+
+                    <p class="speciality">
+                        General Consultation
+                    </p>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="doctor-info">
+
+                <p>
+
+                    <i class="fa-solid fa-pills"></i>
+
+                    <strong>Medicine :</strong>
+
+                    {{ reminder.medicine }}
+
+                </p>
+
+                <p>
+
+                    <i class="fa-solid fa-calendar-days"></i>
+
+                    <strong>Date :</strong>
+
+                    {{ reminder.consult_date }}
+
+                </p>
+
+                <p>
+
+                    <i class="fa-solid fa-clock"></i>
+
+                    <strong>Time :</strong>
+
+                    {{ reminder.consult_time }}
+
+                </p>
+
+            </div>
+
+            <div class="voice-card">
+
+                <i class="fa-solid fa-volume-high"></i>
+
+                <p>
+
+                    You have an appointment with
+
+                    <strong>{{ reminder.doctor }}</strong>
+
+                    on
+
+                    <strong>{{ reminder.consult_date }}</strong>
+
+                    at
+
+                    <strong>{{ reminder.consult_time }}</strong>
+
+                </p>
+
+            </div>
+
+            <div class="status-box">
+
+                {% if reminder.taken %}
+
+                <span class="status completed">
+
+                    ✅ Medicine Taken
+
+                </span>
+
+                {% else %}
+
+                <span class="status pending">
+
+                    ⏳ Waiting for Consultation
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="button-group">
+
+                <a href="/reminder">
+
+                    <button class="save-btn">
+
+                        ✏ Update
+
+                    </button>
+
+                </a>
+
+                <a href="/delete/{{ loop.index0 }}">
+
+                    <button class="delete-btn">
+
+                        🗑 Delete
+
+                    </button>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+
+const doctorReminders = [
+
+{% for reminder in reminders %}
+
+{
+doctor:"{{ reminder.doctor }}",
+date:"{{ reminder.consult_date }}",
+time:"{{ reminder.consult_time }}"
+}
+
+{% if not loop.last %},{% endif %}
+
+{% endfor %}
+
+];
+
+function speakDoctorReminder(text){
+
+let speech = new SpeechSynthesisUtterance(text);
+
+speech.rate = 1;
+
+speech.pitch = 1;
+
+speech.volume = 1;
+
+window.speechSynthesis.speak(speech);
+
+}
+
+document.querySelectorAll(".voice-card").forEach(function(card,index){
+
+card.addEventListener("click",function(){
+
+let d = doctorReminders[index];
+
+let msg = "Reminder. You have an appointment with Doctor "
+
++ d.doctor +
+
+" on " +
+
+d.date +
+
+" at " +
+
+d.time;
+
+speakDoctorReminder(msg);
+
+});
+
+});
+
+</script>
+
+{% endblock %}
